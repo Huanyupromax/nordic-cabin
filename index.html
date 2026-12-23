@@ -76,6 +76,18 @@
   <div id="cakeNote"></div>
   <div id="hint">WASD 移动 ｜ 拖拽环顾 ｜ 单击物品互动 ｜ R 重置礼盒 ｜ M 切歌</div>
 
+  <script>
+    // 入口脚本下载失败（网络抖动）时自动重试，最多 2 次
+    window.addEventListener('error', function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== 'SCRIPT') return;
+      var n = Number(sessionStorage.getItem('boot-retry') || 0);
+      if (n < 2) {
+        sessionStorage.setItem('boot-retry', String(n + 1));
+        setTimeout(function () { location.reload(); }, 800);
+      }
+    }, true);
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
