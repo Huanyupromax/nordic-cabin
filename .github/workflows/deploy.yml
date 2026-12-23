@@ -38,7 +38,7 @@ jobs:
             public/splats
             public/assets
             .asset-cache-ok
-          key: cabin-assets-v3
+          key: cabin-assets-v2
 
       - name: Fetch binary assets (MIT upstream models/splats + CC0 ambientCG textures)
         run: |
@@ -67,53 +67,33 @@ jobs:
           fetch public/splats/woobles.spz "${UP}/splats/woobles.spz"
 
           if [ ! -f .asset-cache-ok ]; then
-            if [ -z "$(ls public/assets/textures/floor/*.webp 2>/dev/null || true)" ]; then
-              fetch /tmp/wood.zip \
-                "https://ambientcg.com/get?file=Wood062_1K-JPG.zip" \
-                "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Wood062_TISxqEuJ/Wood062_1K-JPG.zip"
-              rm -rf /tmp/wood && mkdir -p /tmp/wood
-              unzip -q -o /tmp/wood.zip -d /tmp/wood
-              WCOLOR=$(find /tmp/wood -name '*_Color.jpg' | head -n1)
-              WNORM=$(find /tmp/wood -name '*_NormalGL.jpg' | head -n1)
-              WROUGH=$(find /tmp/wood -name '*_Roughness.jpg' | head -n1)
-              test -n "$WCOLOR" && test -n "$WNORM" && test -n "$WROUGH"
-              cp "$WCOLOR" public/assets/textures/floor/Wood062_1K-JPG_Color.jpg
-              cp "$WNORM" public/assets/textures/floor/Wood062_1K-JPG_NormalGL.jpg
-              cp "$WROUGH" public/assets/textures/floor/Wood062_1K-JPG_Roughness.jpg
-            fi
-            if [ -z "$(ls public/assets/textures/*.webp 2>/dev/null || true)" ]; then
-              fetch /tmp/snow.zip \
-                "https://ambientcg.com/get?file=Snow003_1K-JPG.zip" \
-                "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Snow003_7h6K3Mib/Snow003_1K-JPG.zip"
-              rm -rf /tmp/snow && mkdir -p /tmp/snow
-              unzip -q -o /tmp/snow.zip -d /tmp/snow
-              SCOLOR=$(find /tmp/snow -name '*_Color.jpg' | head -n1)
-              SNORM=$(find /tmp/snow -name '*_NormalGL.jpg' | head -n1)
-              test -n "$SCOLOR" && test -n "$SNORM"
-              cp "$SCOLOR" public/assets/textures/snow_diff.jpg
-              cp "$SNORM" public/assets/textures/snow_nor.jpg
-            fi
+            fetch /tmp/wood.zip \
+              "https://ambientcg.com/get?file=Wood062_1K-JPG.zip" \
+              "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Wood062_TISxqEuJ/Wood062_1K-JPG.zip"
+            rm -rf /tmp/wood && mkdir -p /tmp/wood
+            unzip -q -o /tmp/wood.zip -d /tmp/wood
+            WCOLOR=$(find /tmp/wood -name '*_Color.jpg' | head -n1)
+            WNORM=$(find /tmp/wood -name '*_NormalGL.jpg' | head -n1)
+            WROUGH=$(find /tmp/wood -name '*_Roughness.jpg' | head -n1)
+            test -n "$WCOLOR" && test -n "$WNORM" && test -n "$WROUGH"
+            cp "$WCOLOR" public/assets/textures/floor/Wood062_1K-JPG_Color.jpg
+            cp "$WNORM" public/assets/textures/floor/Wood062_1K-JPG_NormalGL.jpg
+            cp "$WROUGH" public/assets/textures/floor/Wood062_1K-JPG_Roughness.jpg
+
+            fetch /tmp/snow.zip \
+              "https://ambientcg.com/get?file=Snow003_1K-JPG.zip" \
+              "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Snow003_7h6K3Mib/Snow003_1K-JPG.zip"
+            rm -rf /tmp/snow && mkdir -p /tmp/snow
+            unzip -q -o /tmp/snow.zip -d /tmp/snow
+            SCOLOR=$(find /tmp/snow -name '*_Color.jpg' | head -n1)
+            SNORM=$(find /tmp/snow -name '*_NormalGL.jpg' | head -n1)
+            test -n "$SCOLOR" && test -n "$SNORM"
+            cp "$SCOLOR" public/assets/textures/snow_diff.jpg
+            cp "$SNORM" public/assets/textures/snow_nor.jpg
             touch .asset-cache-ok
           fi
 
           ls -lh public/models public/splats public/assets/textures public/assets/textures/floor
-
-      - name: Compress textures to WebP (512px, quality 82)
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          for f in public/assets/textures/floor/*.jpg public/assets/textures/*.jpg; do
-            out="${f%.jpg}.webp"
-            if [ ! -s "$out" ]; then
-              echo "convert $f -> $out"
-              if ! ffmpeg -y -loglevel error -i "$f" -vf "scale='min(512,iw)':-2:flags=lanczos" -c:v libwebp -quality 82 -compression_level 6 "$out"; then
-                # 极端情况下 ffmpeg 不可用：保留原 JPG 字节但使用 .webp 文件名（浏览器按内容识别）
-                cp "$f" "$out"
-              fi
-            fi
-            rm -f "$f"
-          done
-          ls -lh public/assets/textures public/assets/textures/floor
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
