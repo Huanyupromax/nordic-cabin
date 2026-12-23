@@ -29,40 +29,69 @@ jobs:
         with:
           node-version: 22
 
+      - name: Restore cached binary assets
+        id: assets-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/models
+            public/splats
+            public/assets
+            .asset-cache-ok
+          key: cabin-assets-v2
+
       - name: Fetch binary assets (MIT upstream models/splats + CC0 ambientCG textures)
         run: |
           set -euo pipefail
           UP="https://raw.githubusercontent.com/gcz123123/artemis-christmas-spaceship/main/public"
           mkdir -p public/models public/splats public/assets/textures/floor
 
+          fetch() {
+            # $1 = output, $2.. = candidate URLs
+            local out="$1"; shift
+            if [ -s "$out" ]; then echo "cached: $out"; return 0; fi
+            for url in "$@"; do
+              echo "Downloading $out <- $url"
+              if curl -4 -fL --connect-timeout 15 --max-time 180 --retry 4 --retry-delay 3 --retry-all-errors -o "$out.part" "$url"; then
+                mv "$out.part" "$out"; return 0
+              fi
+              rm -f "$out.part"
+              echo "WARN: failed $url, trying next mirror..."
+            done
+            echo "ERROR: all mirrors failed for $out" >&2; return 1
+          }
+
           for n in doll_bear_torch doll_blue_coat doll_clown_lamb doll_icecream doll_orange_elf; do
-            echo "Downloading models/${n}.glb"
-            curl -fL --retry 4 --retry-delay 2 -o "public/models/${n}.glb" "${UP}/models/${n}.glb"
+            fetch "public/models/${n}.glb" "${UP}/models/${n}.glb"
           done
-          echo "Downloading splats/woobles.spz"
-          curl -fL --retry 4 --retry-delay 2 -o public/splats/woobles.spz "${UP}/splats/woobles.spz"
+          fetch public/splats/woobles.spz "${UP}/splats/woobles.spz"
 
-          echo "Downloading Wood062 texture pack"
-          curl -fL --retry 4 --retry-delay 2 -o /tmp/wood.zip "https://ambientcg.com/get?file=Wood062_1K-JPG.zip"
-          rm -rf /tmp/wood && mkdir -p /tmp/wood
-          unzip -q -o /tmp/wood.zip -d /tmp/wood
-          WCOLOR=$(find /tmp/wood -name '*_Color.jpg' | head -n1)
-          WNORM=$(find /tmp/wood -name '*_NormalGL.jpg' | head -n1)
-          WROUGH=$(find /tmp/wood -name '*_Roughness.jpg' | head -n1)
-          test -n "$WCOLOR" && test -n "$WNORM" && test -n "$WROUGH"
-          cp "$WCOLOR" public/assets/textures/floor/Wood062_1K-JPG_Color.jpg
-          cp "$WNORM" public/assets/textures/floor/Wood062_1K-JPG_NormalGL.jpg
-          cp "$WROUGH" public/assets/textures/floor/Wood062_1K-JPG_Roughness.jpg
+          if [ ! -f .asset-cache-ok ]; then
+            fetch /tmp/wood.zip \
+              "https://ambientcg.com/get?file=Wood062_1K-JPG.zip" \
+              "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Wood062_TISxqEuJ/Wood062_1K-JPG.zip"
+            rm -rf /tmp/wood && mkdir -p /tmp/wood
+            unzip -q -o /tmp/wood.zip -d /tmp/wood
+            WCOLOR=$(find /tmp/wood -name '*_Color.jpg' | head -n1)
+            WNORM=$(find /tmp/wood -name '*_NormalGL.jpg' | head -n1)
+            WROUGH=$(find /tmp/wood -name '*_Roughness.jpg' | head -n1)
+            test -n "$WCOLOR" && test -n "$WNORM" && test -n "$WROUGH"
+            cp "$WCOLOR" public/assets/textures/floor/Wood062_1K-JPG_Color.jpg
+            cp "$WNORM" public/assets/textures/floor/Wood062_1K-JPG_NormalGL.jpg
+            cp "$WROUGH" public/assets/textures/floor/Wood062_1K-JPG_Roughness.jpg
 
-          echo "Downloading Snow003 texture pack"
-          curl -fL --retry 4 --retry-delay 2 -o /tmp/snow.zip "https://ambientcg.com/get?file=Snow003_1K-JPG.zip"
-          rm -rf /tmp/snow && mkdir -p /tmp/snow
-          unzip -q -o /tmp/snow.zip -d /tmp/snow
-          SCOLOR=$(find /tmp/snow -name '*_Color.jpg' | head -n1)
-          SNORM=$(find /tmp/snow -name '*_NormalGL.jpg' | head -n1)
-          test -n "$SCOLOR" && test -n "$SNORM"
-          cp "$SCOLOR" public/assets/textures/snow_diff.jpg
-          cp "$SNORM" public/assets/textures/snow_nor.jpg
+            fetch /tmp/snow.zip \
+              "https://ambientcg.com/get?file=Snow003_1K-JPG.zip" \
+              "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Snow003_7h6K3Mib/Snow003_1K-JPG.zip"
+            rm -rf /tmp/snow && mkdir -p /tmp/snow
+            unzip -q -o /tmp/snow.zip -d /tmp/snow
+            SCOLOR=$(find /tmp/snow -name '*_Color.jpg' | head -n1)
+            SNORM=$(find /tmp/snow -name '*_NormalGL.jpg' | head -n1)
+            test -n "$SCOLOR" && test -n "$SNORM"
+            cp "$SCOLOR" public/assets/textures/snow_diff.jpg
+            cp "$SNORM" public/assets/textures/snow_nor.jpg
+            touch .asset-cache-ok
+          fi
 
           ls -lh public/models public/splats public/assets/textures public/assets/textures/floor
 
@@ -77,8 +106,6 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
