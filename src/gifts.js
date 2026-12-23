@@ -330,7 +330,7 @@ function makeBeadField(scene) {
         const overDesk = p.x >= -3.69 && p.x <= -2.51 && p.z >= -3.41 && p.z <= -0.79;
         const overSill = p.x >= -3.05 && p.x <= 3.77 && p.z >= -1.15 && p.z <= -0.38;
         if (overDesk && p.y >= 1.111 + b.r - Math.abs(b.vel.y * dt) - 0.005) ground += 1.111;
-        if (overSill && p.y >= 1.165 + b.r - Math.abs(b.vel.y * dt) - 0.05) ground += 1.165;
+        if (overSill && p.y >= 1.165 + b.r - Math.abs(b.vel.y * dt) - 0.005) ground += 1.165;
         if (zero) {
           b.floatingFrom ??= p.clone();
           const anchor = b.floatingFrom;
