@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>北欧木屋 · 雪夜小镇</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0b1526; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    #overlay {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(10, 18, 32, 0.82); color: #f3e7d2;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      text-align: center; cursor: pointer;
+    }
+    #overlay h1 { font-size: 42px; letter-spacing: 6px; font-weight: 600; }
+    #overlay p.sub { margin-top: 14px; font-size: 16px; color: #cbb89a; letter-spacing: 2px; }
+    #overlay .tips {
+      margin-top: 36px; display: flex; gap: 18px; flex-wrap: wrap; justify-content: center;
+    }
+    #overlay .tips span {
+      padding: 8px 16px; border: 1px solid rgba(243, 231, 210, 0.35);
+      border-radius: 20px; font-size: 13px; color: #e8d9bf;
+    }
+    #overlay .enter {
+      margin-top: 42px; padding: 13px 46px; border-radius: 30px;
+      background: linear-gradient(135deg, #d99a5b, #b9713c);
+      color: #fff; font-size: 17px; letter-spacing: 4px;
+      box-shadow: 0 8px 28px rgba(217, 154, 91, 0.4);
+    }
+
+    #crosshair {
+      position: fixed; left: 50%; top: 50%; z-index: 5;
+      width: 6px; height: 6px; margin: -3px 0 0 -3px;
+      border-radius: 50%; background: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.5); display: none;
+    }
+    #crosshair[data-hit="true"] { background: #ffd27a; }
+
+    #hint {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 5;
+      padding: 9px 22px; border-radius: 18px;
+      background: rgba(12, 20, 34, 0.6); color: #e8d9bf;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px; letter-spacing: 2px; display: none;
+      white-space: nowrap;
+    }
+    #musicStatus {
+      position: fixed; right: 22px; top: 22px; z-index: 5; display: none;
+      padding: 10px 17px; border: 1px solid rgba(255, 211, 145, 0.4); border-radius: 22px;
+      background: rgba(38, 24, 18, 0.76); color: #ffd69b;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px;
+      box-shadow: 0 0 24px rgba(255, 177, 93, 0.16);
+    }
+    #cakeNote {
+      position: fixed; left: 0; top: 0; z-index: 6; display: none; pointer-events: none;
+      transform: translate(-50%, -100%); margin-top: -12px;
+      max-width: min(340px, calc(100vw - 24px)); width: max-content; padding: 10px 18px; border-radius: 16px;
+      background: rgba(255, 246, 232, 0.96); color: #5a2f1f;
+      border: 1px solid rgba(217, 154, 91, 0.55);
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px; font-weight: 600; letter-spacing: 1px; line-height: 1.5;
+      text-align: center; white-space: pre-line;
+      box-shadow: 0 8px 26px rgba(120, 60, 30, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <h1>北欧木屋 · 雪夜小镇</h1>
+    <p class="sub">松木生活舱 × 窗外飘雪小镇 · 礼盒玩偶原样移植</p>
+    <div class="tips">
+      <span>WASD 移动</span>
+      <span>拖拽或锁定鼠标环顾</span>
+      <span>单击物品互动</span>
+      <span>礼盒 · 糖珠 · 抽屉 · 圣诞树 · 被褥 · 唱片机（M 切歌）· 生日蛋糕 · 烟花按钮</span>
+    </div>
+    <div class="enter">正 在 加 载 模 型 …</div>
+  </div>
+
+  <div id="crosshair"></div>
+  <div id="musicStatus"></div>
+  <div id="cakeNote"></div>
+  <div id="hint">WASD 移动 ｜ 拖拽环顾 ｜ 单击物品互动 ｜ R 重置礼盒 ｜ M 切歌</div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
