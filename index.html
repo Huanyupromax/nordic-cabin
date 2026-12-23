@@ -16,7 +16,10 @@
       font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
       text-align: center; cursor: pointer;
     }
-    #overlay h1 { font-size: 42px; letter-spacing: 6px; font-weight: 600; }
+    #overlay h1 {
+      font-size: clamp(22px, 5.6vw, 42px); letter-spacing: 4px; font-weight: 600;
+      padding: 0 16px; max-width: 100%; line-height: 1.35;
+    }
     #overlay p.sub { margin-top: 14px; font-size: 16px; color: #cbb89a; letter-spacing: 2px; }
     #overlay .tips {
       margin-top: 36px; display: flex; gap: 18px; flex-wrap: wrap; justify-content: center;
@@ -70,7 +73,7 @@
 </head>
 <body>
   <div id="overlay">
-    <h1>北欧木屋 · 雪夜小镇</h1>
+    <h1>小猪猪送给宝宝的生日小礼物</h1>
     <p class="sub">松木生活舱 × 窗外飘雪小镇 · 礼盒玩偶原样移植</p>
     <div class="tips">
       <span>WASD 移动</span>
