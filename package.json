@@ -1,0 +1,19 @@
+{
+  "name": "nordic-cabin",
+  "version": "1.0.0",
+  "description": "北欧木屋·雪夜小镇 - 浏览器实时 3D（Three.js）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "^2.4.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "vite": "^8.4.2"
+  }
+}

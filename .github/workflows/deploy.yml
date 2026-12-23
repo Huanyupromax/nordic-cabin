@@ -1,0 +1,90 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch binary assets (MIT upstream models/splats + CC0 ambientCG textures)
+        run: |
+          set -euo pipefail
+          UP="https://raw.githubusercontent.com/gcz123123/artemis-christmas-spaceship/main/public"
+          mkdir -p public/models public/splats public/assets/textures/floor
+
+          for n in doll_bear_torch doll_blue_coat doll_clown_lamb doll_icecream doll_orange_elf; do
+            echo "Downloading models/${n}.glb"
+            curl -fL --retry 4 --retry-delay 2 -o "public/models/${n}.glb" "${UP}/models/${n}.glb"
+          done
+          echo "Downloading splats/woobles.spz"
+          curl -fL --retry 4 --retry-delay 2 -o public/splats/woobles.spz "${UP}/splats/woobles.spz"
+
+          echo "Downloading Wood062 texture pack"
+          curl -fL --retry 4 --retry-delay 2 -o /tmp/wood.zip "https://ambientcg.com/get?file=Wood062_1K-JPG.zip"
+          rm -rf /tmp/wood && mkdir -p /tmp/wood
+          unzip -q -o /tmp/wood.zip -d /tmp/wood
+          WCOLOR=$(find /tmp/wood -name '*_Color.jpg' | head -n1)
+          WNORM=$(find /tmp/wood -name '*_NormalGL.jpg' | head -n1)
+          WROUGH=$(find /tmp/wood -name '*_Roughness.jpg' | head -n1)
+          test -n "$WCOLOR" && test -n "$WNORM" && test -n "$WROUGH"
+          cp "$WCOLOR" public/assets/textures/floor/Wood062_1K-JPG_Color.jpg
+          cp "$WNORM" public/assets/textures/floor/Wood062_1K-JPG_NormalGL.jpg
+          cp "$WROUGH" public/assets/textures/floor/Wood062_1K-JPG_Roughness.jpg
+
+          echo "Downloading Snow003 texture pack"
+          curl -fL --retry 4 --retry-delay 2 -o /tmp/snow.zip "https://ambientcg.com/get?file=Snow003_1K-JPG.zip"
+          rm -rf /tmp/snow && mkdir -p /tmp/snow
+          unzip -q -o /tmp/snow.zip -d /tmp/snow
+          SCOLOR=$(find /tmp/snow -name '*_Color.jpg' | head -n1)
+          SNORM=$(find /tmp/snow -name '*_NormalGL.jpg' | head -n1)
+          test -n "$SCOLOR" && test -n "$SNORM"
+          cp "$SCOLOR" public/assets/textures/snow_diff.jpg
+          cp "$SNORM" public/assets/textures/snow_nor.jpg
+
+          ls -lh public/models public/splats public/assets/textures public/assets/textures/floor
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      - name: Add .nojekyll
+        run: touch dist/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
